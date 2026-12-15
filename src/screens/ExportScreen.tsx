@@ -247,7 +247,7 @@ export const ExportScreen: React.FC<ExportScreenProps> = ({
       </AnimatePresence>
 
       {/* Top Navigation */}
-      <div className="flex min-h-[44px] w-full items-center justify-between px-[16px] pb-[4px] pt-[6px]">
+      <div className="flex min-h-[44px] w-full shrink-0 items-center justify-between px-[16px] pb-[4px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -277,8 +277,8 @@ export const ExportScreen: React.FC<ExportScreenProps> = ({
       </div>
 
       {/* Main Framed Portrait Preview + Template Selector */}
-      <div className="flex flex-1 flex-col justify-between px-[16px] py-[4px]">
-        <div className="flex flex-1 flex-col items-center justify-center gap-[8px]">
+      <div className="flex min-h-0 flex-1 flex-col justify-between px-[16px] py-[4px]">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[8px]">
           <motion.div
             layout
             drag="x"
@@ -701,7 +701,7 @@ export const ExportScreen: React.FC<ExportScreenProps> = ({
       </div>
 
       {/* Bottom One-Tap Direct Share Panel */}
-      <div className="flex w-full flex-col gap-[10px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e] px-[16px] pb-[26px] pt-[12px]">
+      <div className="flex w-full shrink-0 flex-col gap-[10px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e] px-[16px] pb-[22px] pt-[12px]">
         <p className="text-center text-[11px] leading-[14px] tracking-[0.1px] text-[#a1a1a6]">
           一键直享至社交平台（自动匹配最佳画幅）
         </p>

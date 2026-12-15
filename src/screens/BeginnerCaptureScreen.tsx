@@ -44,7 +44,7 @@ export const BeginnerCaptureScreen: React.FC<BeginnerCaptureScreenProps> = ({
   return (
     <div className="flex h-full w-full flex-col justify-between bg-[#121212] pt-[44px]">
       {/* Simplified Large-Label Header */}
-      <div className="flex w-full items-center justify-between px-[16px] pb-[8px] pt-[6px]">
+      <div className="flex w-full shrink-0 items-center justify-between px-[16px] pb-[8px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -93,8 +93,8 @@ export const BeginnerCaptureScreen: React.FC<BeginnerCaptureScreenProps> = ({
       </div>
 
       {/* Main Outdoor Portrait Viewfinder */}
-      <div className="flex flex-1 items-center justify-center px-[12px] py-[8px]">
-        <div className="relative aspect-[3/4] max-h-[504px] w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[12px] py-[8px]">
+        <div className="relative aspect-[3/4] max-h-full w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]">
           <motion.img
             src={activePhoto}
             alt="亲子合照取景"
@@ -121,7 +121,7 @@ export const BeginnerCaptureScreen: React.FC<BeginnerCaptureScreenProps> = ({
       </div>
 
       {/* Zero-Learning-Curve Action Dock */}
-      <div className="flex w-full flex-col items-center gap-[14px] bg-[#121212] px-[20px] pb-[28px] pt-[6px]">
+      <div className="flex w-full shrink-0 flex-col items-center gap-[14px] bg-[#121212] px-[20px] pb-[24px] pt-[6px]">
         {/* Mode Toggle Capsule */}
         <div className="flex items-center rounded-full border border-[#38383a]/60 bg-[#1c1c1e]/85 p-[5px] backdrop-blur-[24px]">
           <motion.button

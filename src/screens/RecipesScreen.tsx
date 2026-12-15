@@ -72,7 +72,7 @@ export const RecipesScreen: React.FC<RecipesScreenProps> = ({
       </div>
 
       {/* Main Scrollable Content */}
-      <div className="no-scrollbar flex flex-1 flex-col gap-[16px] overflow-y-auto px-[16px] pb-[96px]">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto px-[16px] pb-[96px]">
         {/* Section: My Frequent Recipes */}
         <div className="flex flex-col gap-[8px]">
           <div className="flex items-center justify-between">
@@ -142,13 +142,20 @@ export const RecipesScreen: React.FC<RecipesScreenProps> = ({
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setActiveCategory(cat)}
-                className={`min-h-[40px] shrink-0 cursor-pointer rounded-full px-[16px] text-[13px] leading-[18px] transition-colors ${
+                className={`relative min-h-[40px] shrink-0 cursor-pointer rounded-full px-[16px] text-[13px] leading-[18px] transition-colors ${
                   isActive
-                    ? 'bg-[#e8d5b7] font-medium text-[#1c1c1e]'
+                    ? 'font-medium text-[#1c1c1e]'
                     : 'bg-[#2c2c2e] text-[#a1a1a6]'
                 }`}
               >
-                {cat}
+                {isActive && (
+                  <motion.div
+                    layoutId="recipes-category-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-[#e8d5b7]"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
               </motion.button>
             );
           })}

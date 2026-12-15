@@ -56,7 +56,7 @@ export const HomeHubScreen: React.FC<HomeHubScreenProps> = ({
       </div>
 
       {/* Main Scrollable Content */}
-      <div className="no-scrollbar flex flex-1 flex-col gap-[16px] overflow-y-auto px-[16px] pb-[92px] pt-[2px]">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto px-[16px] pb-[92px] pt-[2px]">
         {/* Hero Shoot Card */}
         <motion.div
           role="button"

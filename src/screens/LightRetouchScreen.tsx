@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ASSETS } from '../data/mockData';
 import { PrecisionSlider } from '../components/PrecisionSlider';
 import { StackRoute } from '../types/prototype';
+import { computeRetouchEffect } from '../utils/retouchFilter';
 
 interface LightRetouchScreenProps {
   activePhoto: string;
@@ -33,13 +34,20 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
   onPush,
 }) => {
   const [sliderPos, setSliderPos] = useState(50);
-  const [activeParam, setActiveParam] = useState<ParamKey>('texture');
+  const [activeParam, setActiveParam] = useState<ParamKey>('brighten');
   const [values, setValues] = useState<Record<ParamKey, number>>({
     texture: 75,
-    brighten: 38,
-    deoil: 45,
-    contour: 22,
+    brighten: 58,
+    deoil: 55,
+    contour: 56,
   });
+
+  // Preserve incoming camera/scene filter once on mount so navigating back never double-applies paramFilter
+  const baseFilterRef = useRef<string>(
+    activeFilter && activeFilter !== 'none' && !activeFilter.includes('sepia(')
+      ? activeFilter
+      : ''
+  );
 
   const containerRef = useRef<HTMLDivElement>(null);
   const draggingSplitRef = useRef(false);
@@ -73,7 +81,8 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
   };
 
   const handleReset = () => {
-    setValues({ texture: 0, brighten: 0, deoil: 0, contour: 0 });
+    baseFilterRef.current = '';
+    setValues({ texture: 100, brighten: 50, deoil: 50, contour: 50 });
     onSetActiveFilter('none');
     setSliderPos(92);
   };
@@ -82,29 +91,35 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
   const currentValue = values[activeParam];
 
   const isNeutral =
-    values.texture === 0 &&
-    values.brighten === 0 &&
-    values.deoil === 0 &&
-    values.contour === 0;
-  const paramFilter = isNeutral
-    ? 'none'
-    : `brightness(${(1 + (values.brighten - 30) * 0.002).toFixed(
-        3
-      )}) contrast(${(1 + (values.texture - 50) * 0.0012).toFixed(3)}) saturate(${(
-        1 +
-        (values.contour - 20) * 0.001
-      ).toFixed(3)})`;
-  const combinedFilter =
-    activeFilter && activeFilter !== 'none'
-      ? paramFilter === 'none'
-        ? activeFilter
-        : `${activeFilter} ${paramFilter}`
-      : paramFilter;
+    values.texture === 100 &&
+    values.brighten === 50 &&
+    values.deoil === 50 &&
+    values.contour === 50 &&
+    !baseFilterRef.current;
+
+  const effect = isNeutral
+    ? { cssFilter: 'none', warmthOverlayColor: 'transparent', smoothOpacity: 0 }
+    : computeRetouchEffect(
+        {
+          brightness: values.brighten,
+          contrast: values.contour,
+          saturate: values.deoil,
+          warmth: values.deoil,
+          smooth: 100 - values.texture,
+        },
+        baseFilterRef.current
+      );
+
+  const combinedFilter = effect.cssFilter;
+
+  useEffect(() => {
+    onSetActiveFilter(combinedFilter);
+  }, [combinedFilter, onSetActiveFilter]);
 
   return (
     <div className="flex h-full w-full flex-col justify-between bg-[#121212] pt-[44px]">
       {/* Top Navigation Bar */}
-      <div className="flex min-h-[44px] w-full items-center justify-between px-[16px] pb-[8px] pt-[6px]">
+      <div className="flex min-h-[44px] w-full shrink-0 items-center justify-between px-[16px] pb-[8px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -154,14 +169,14 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
       </div>
 
       {/* Main Before/After Split-Screen Portrait Preview */}
-      <div className="flex flex-1 items-center justify-center px-[12px] py-[10px]">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[12px] py-[10px]">
         <div
           ref={containerRef}
           onPointerDown={handleSplitDown}
           onPointerMove={handleSplitMove}
           onPointerUp={handleSplitUp}
           onPointerCancel={handleSplitUp}
-          className="relative aspect-[3/4] max-h-[515px] w-full cursor-ew-resize touch-none overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a] select-none"
+          className="relative aspect-[3/4] max-h-full w-full cursor-ew-resize touch-none overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a] select-none"
         >
           {/* After (Right / Base Layer) */}
           <img
@@ -171,9 +186,31 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
             className="pointer-events-none absolute inset-0 size-full object-cover"
           />
 
+          {/* Right-side Smooth / Soft-Focus Beauty Layer */}
+          {effect.smoothOpacity > 0 && (
+            <img
+              src={activePhoto}
+              alt=""
+              style={{
+                filter: 'blur(4px) brightness(1.06)',
+                opacity: effect.smoothOpacity,
+              }}
+              className="pointer-events-none absolute inset-0 size-full object-cover"
+            />
+          )}
+
+          {/* Right-side Warmth / Cool Soft-Light Tint Layer */}
+          <div
+            style={{
+              backgroundColor: effect.warmthOverlayColor,
+              mixBlendMode: 'soft-light',
+            }}
+            className="pointer-events-none absolute inset-0 transition-colors duration-75"
+          />
+
           {/* Before (Left Clipped Layer) */}
           <div
-            className="pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0 z-10"
             style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
           >
             <img
@@ -194,7 +231,7 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
             whileTap={{ scale: 0.94 }}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => setSliderPos(88)}
-            className="absolute left-[12px] top-[12px] cursor-pointer rounded-full border border-[#38383a]/50 bg-[#1c1c1e]/75 px-[11px] py-[5px] text-[11px] leading-[14px] tracking-[0.1px] text-[#f5f5f7] backdrop-blur-[12px]"
+            className="absolute left-[12px] top-[12px] z-30 cursor-pointer rounded-full border border-[#38383a]/50 bg-[#1c1c1e]/75 px-[11px] py-[5px] text-[11px] leading-[14px] tracking-[0.1px] text-[#f5f5f7] backdrop-blur-[12px]"
           >
             原图
           </motion.button>
@@ -204,7 +241,7 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
             whileTap={{ scale: 0.94 }}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => setSliderPos(12)}
-            className="absolute right-[12px] top-[12px] cursor-pointer rounded-full border border-[#e8d5b7]/50 bg-[#1c1c1e]/75 px-[11px] py-[5px] text-[11px] leading-[14px] tracking-[0.1px] text-[#e8d5b7] backdrop-blur-[12px]"
+            className="absolute right-[12px] top-[12px] z-30 cursor-pointer rounded-full border border-[#e8d5b7]/50 bg-[#1c1c1e]/75 px-[11px] py-[5px] text-[11px] leading-[14px] tracking-[0.1px] text-[#e8d5b7] backdrop-blur-[12px]"
           >
             原生肌理
           </motion.button>
@@ -227,7 +264,7 @@ export const LightRetouchScreen: React.FC<LightRetouchScreenProps> = ({
       </div>
 
       {/* Bottom Minimalist Retouch Panel */}
-      <div className="flex w-full flex-col gap-[14px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e]/85 px-[20px] pb-[28px] pt-[16px] backdrop-blur-[24px]">
+      <div className="flex w-full shrink-0 flex-col gap-[14px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e]/85 px-[20px] pb-[24px] pt-[16px] backdrop-blur-[24px]">
         <PrecisionSlider
           label={currentParam.label}
           value={currentValue}

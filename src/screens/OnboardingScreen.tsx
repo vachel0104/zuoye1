@@ -19,7 +19,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   return (
     <div className="flex h-full w-full flex-col justify-between bg-[#121212] pt-[44px]">
       {/* Skip Button Row */}
-      <div className="flex min-h-[44px] w-full items-center justify-end px-[20px]">
+      <div className="flex min-h-[44px] w-full shrink-0 items-center justify-end px-[20px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -31,7 +31,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       </div>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col justify-center gap-[28px] px-[20px]">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col justify-center gap-[28px] overflow-y-auto px-[20px]">
         <div className="flex flex-col gap-[8px]">
           <h1 className="text-[28px] font-medium leading-[34px] tracking-[-0.3px] text-[#f5f5f7]">
             定制你的原生镜头
@@ -99,7 +99,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
       </div>
 
       {/* Footer CTA */}
-      <div className="flex flex-col gap-[10px] bg-[#121212] px-[20px] pb-[26px] pt-[12px]">
+      <div className="flex shrink-0 flex-col gap-[10px] bg-[#121212] px-[20px] pb-[22px] pt-[12px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.96 }}

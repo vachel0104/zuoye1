@@ -24,7 +24,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 }) => {
   return (
     <div className="flex h-full w-full flex-col bg-[#121212] pt-[44px]">
-      <div className="flex min-h-[44px] items-center justify-between px-[16px] pb-[8px] pt-[6px]">
+      <div className="flex min-h-[44px] shrink-0 items-center justify-between px-[16px] pb-[8px] pt-[6px]">
         <h1 className="text-[20px] font-medium leading-[26px] tracking-[-0.2px] text-[#f5f5f7]">
           我的
         </h1>
@@ -40,7 +40,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </motion.button>
       </div>
 
-      <div className="no-scrollbar flex flex-1 flex-col gap-[16px] overflow-y-auto px-[16px] pb-[96px] pt-[4px]">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto px-[16px] pb-[96px] pt-[4px]">
         {/* User Summary Card */}
         <div className="flex items-center gap-[14px] rounded-[22px] border border-[#2c2c2e] bg-[#1c1c1e] p-[16px]">
           <div className="size-[56px] overflow-hidden rounded-full border border-[#e8d5b7]/50 bg-[#18181a]">
@@ -88,7 +88,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </span>
             <span className="text-[11px] text-[#a1a1a6]">随时可更改</span>
           </div>
-          <div className="grid grid-cols-3 gap-[8px]">
+          <div className="grid grid-cols-3 gap-[8px] rounded-full border border-[#38383a]/60 bg-[#141416] p-[4px]">
             {STYLE_LABELS.map((item) => {
               const isActive = preferredStyle === item.id;
               return (
@@ -97,13 +97,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   type="button"
                   whileTap={{ scale: 0.95 }}
                   onClick={() => onChangePreferredStyle(item.id)}
-                  className={`min-h-[38px] cursor-pointer rounded-full border text-[12px] transition-colors ${
-                    isActive
-                      ? 'border-[#e8d5b7] bg-[#e8d5b7]/15 font-medium text-[#e8d5b7]'
-                      : 'border-[#38383a] bg-[#2c2c2e] text-[#a1a1a6]'
+                  className={`relative min-h-[36px] cursor-pointer rounded-full text-[12px] transition-colors ${
+                    isActive ? 'font-medium text-[#e8d5b7]' : 'text-[#a1a1a6]'
                   }`}
                 >
-                  {item.label}
+                  {isActive && (
+                    <motion.div
+                      layoutId="profile-style-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                      className="absolute inset-0 rounded-full border border-[#e8d5b7]/60 bg-[#e8d5b7]/15"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </motion.button>
               );
             })}

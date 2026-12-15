@@ -79,7 +79,7 @@ export const CaptureScreen: React.FC<CaptureScreenProps> = ({
   return (
     <div className="relative flex h-full w-full flex-col justify-between bg-[#121212] pt-[44px]">
       {/* Top Camera Action Row & AI Scene Capsule */}
-      <div className="flex w-full items-center justify-between px-[16px] pb-[8px] pt-[6px]">
+      <div className="flex w-full shrink-0 items-center justify-between px-[16px] pb-[8px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.96 }}
@@ -133,10 +133,10 @@ export const CaptureScreen: React.FC<CaptureScreenProps> = ({
       </div>
 
       {/* Main 3:4 Portrait Viewfinder */}
-      <div className="flex flex-1 items-center justify-center px-[12px] py-[8px]">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[12px] py-[8px]">
         <div
           onClick={handleViewfinderTap}
-          className="relative aspect-[3/4] max-h-[526px] w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]"
+          className="relative aspect-[3/4] max-h-full w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]"
         >
           <motion.img
             src={activePhoto}
@@ -175,11 +175,12 @@ export const CaptureScreen: React.FC<CaptureScreenProps> = ({
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               onBack();
             }}
-            className="absolute left-[12px] top-[12px] flex cursor-pointer items-center gap-[4px] rounded-full border border-[#38383a]/50 bg-[#1c1c1e]/70 px-[10px] py-[5px] text-[11px] text-[#f5f5f7] backdrop-blur-[12px]"
+            className="pointer-events-auto absolute left-[12px] top-[12px] z-50 flex cursor-pointer items-center gap-[4px] rounded-full border border-[#38383a]/50 bg-[#1c1c1e]/70 px-[10px] py-[5px] text-[11px] text-[#f5f5f7] backdrop-blur-[12px]"
           >
             <img src={ASSETS.lightRetouch.backSvg} alt="" className="size-[13px]" />
             <span>返回</span>
@@ -223,7 +224,7 @@ export const CaptureScreen: React.FC<CaptureScreenProps> = ({
       </div>
 
       {/* Bottom Minimal Control Deck */}
-      <div className="flex w-full flex-col gap-[14px] bg-[#121212] px-[20px] pb-[28px] pt-[6px]">
+      <div className="flex w-full shrink-0 flex-col gap-[14px] bg-[#121212] px-[20px] pb-[24px] pt-[6px]">
         <div className="px-[8px]">
           <PrecisionSlider
             label="原生肌理"
@@ -295,7 +296,7 @@ export const CaptureScreen: React.FC<CaptureScreenProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setDrawerOpen(false)}
-            className="absolute inset-0 z-40 flex flex-col justify-end bg-black/45 backdrop-blur-[6px]"
+            className="pointer-events-auto absolute inset-0 z-50 flex flex-col justify-end bg-black/45 backdrop-blur-[6px]"
           >
             <motion.div
               key="scene-drawer"
@@ -307,6 +308,7 @@ export const CaptureScreen: React.FC<CaptureScreenProps> = ({
               dragConstraints={{ top: 0, bottom: 260 }}
               dragElastic={{ top: 0.04, bottom: 0.4 }}
               onDragEnd={handleDrawerDragEnd}
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               className="flex w-full flex-col gap-[14px] rounded-t-[26px] border-t border-[#38383a]/70 bg-[#1c1c1e]/95 px-[20px] pb-[34px] pt-[10px] backdrop-blur-[24px]"
             >

@@ -121,7 +121,7 @@ export const AlbumScreen: React.FC<AlbumScreenProps> = ({
       </div>
 
       {/* Main 3-Column Smart Photo Grid */}
-      <div className="no-scrollbar flex flex-1 flex-col gap-[12px] overflow-y-auto px-[12px] pb-[154px] pt-[12px]">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto px-[12px] pb-[154px] pt-[12px]">
         <div className="flex items-center justify-between px-[4px]">
           <h2 className="text-[17px] font-semibold leading-[22px] tracking-[-0.2px] text-[#f5f5f7]">
             今天 · {filteredPhotos.length}张

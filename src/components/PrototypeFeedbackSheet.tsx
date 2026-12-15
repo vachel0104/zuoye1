@@ -21,7 +21,7 @@ export const PrototypeFeedbackSheet: React.FC<PrototypeFeedbackSheetProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="absolute inset-0 z-50 flex flex-col justify-end bg-black/55 backdrop-blur-[2px]"
+          className="pointer-events-auto absolute inset-0 z-50 flex flex-col justify-end bg-black/55 backdrop-blur-[2px]"
         >
           <motion.div
             key="feedback-sheet"
@@ -29,6 +29,7 @@ export const PrototypeFeedbackSheet: React.FC<PrototypeFeedbackSheetProps> = ({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             className="flex w-full flex-col gap-[16px] rounded-t-[24px] border-t border-white/10 bg-[#1c1c1f] px-[24px] pb-[34px] pt-[24px]"
           >

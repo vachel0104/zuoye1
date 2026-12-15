@@ -35,7 +35,7 @@ export const TemplateShareScreen: React.FC<TemplateShareScreenProps> = ({
   return (
     <div className="flex h-full w-full flex-col justify-between bg-[#121212] pt-[44px]">
       {/* Header Navigation */}
-      <div className="flex min-h-[44px] w-full items-center justify-between border-b border-[#38383a]/40 bg-[#121212] px-[16px] pb-[9px] pt-[6px]">
+      <div className="flex min-h-[44px] w-full shrink-0 items-center justify-between border-b border-[#38383a]/40 bg-[#121212] px-[16px] pb-[9px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -67,7 +67,7 @@ export const TemplateShareScreen: React.FC<TemplateShareScreenProps> = ({
       </div>
 
       {/* Main Upper Finished Photo Preview with Social Frame */}
-      <div className="flex flex-1 items-center justify-center px-[24px] py-[12px]">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[24px] py-[12px]">
         <motion.div
           layout
           transition={{ type: 'spring', stiffness: 320, damping: 28 }}
@@ -107,7 +107,7 @@ export const TemplateShareScreen: React.FC<TemplateShareScreenProps> = ({
       </div>
 
       {/* Footer Templates & Direct Social Share Bar */}
-      <div className="flex w-full flex-col gap-[14px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e]/85 px-[16px] pb-[28px] pt-[14px] backdrop-blur-[24px]">
+      <div className="flex w-full shrink-0 flex-col gap-[14px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e]/85 px-[16px] pb-[24px] pt-[14px] backdrop-blur-[24px]">
         <div className="flex flex-col gap-[8px]">
           <div className="flex items-center justify-between px-[4px]">
             <span className="text-[13px] leading-[18px] text-[#f5f5f7]">情境模板</span>

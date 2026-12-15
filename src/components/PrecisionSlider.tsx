@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 
 interface PrecisionSliderProps {
   label: string;
@@ -27,6 +28,7 @@ export const PrecisionSlider: React.FC<PrecisionSliderProps> = ({
 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const clampRatio = (clientX: number) => {
     const el = trackRef.current;
@@ -38,18 +40,23 @@ export const PrecisionSlider: React.FC<PrecisionSliderProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
     draggingRef.current = true;
+    setIsDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
     clampRatio(e.clientX);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
+    e.stopPropagation();
     clampRatio(e.clientX);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
     draggingRef.current = false;
+    setIsDragging(false);
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
@@ -59,9 +66,31 @@ export const PrecisionSlider: React.FC<PrecisionSliderProps> = ({
 
   const pct = ((value - min) / (max - min)) * 100;
   const formattedValue = `${showPlusSign && value > 0 ? '+' : ''}${value}${unit}`;
+  const clampedBubblePct = Math.min(92, Math.max(8, pct));
+
+  const valueBubble = (
+    <AnimatePresence>
+      {isDragging && (
+        <motion.div
+          key="slider-live-bubble"
+          initial={{ opacity: 0, y: 4, scale: 0.85 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 4, scale: 0.88 }}
+          transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+          style={{ left: `${clampedBubblePct}%` }}
+          className="font-mono-tech pointer-events-none absolute -top-[30px] z-30 -translate-x-1/2 rounded-full border border-[#e8d5b7]/50 bg-[#1c1c1e]/95 px-[9px] py-[2px] text-[11px] font-semibold leading-[16px] text-[#e8d5b7] shadow-lg backdrop-blur-[12px]"
+        >
+          {formattedValue}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 
   return (
-    <div className="flex w-full flex-col gap-[6px]">
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="flex w-full flex-col gap-[6px]"
+    >
       <div className="flex w-full items-center justify-between">
         <span
           className={
@@ -89,6 +118,7 @@ export const PrecisionSlider: React.FC<PrecisionSliderProps> = ({
           onPointerCancel={handlePointerUp}
           className="relative flex h-[36px] w-full cursor-ew-resize touch-none flex-col justify-center select-none"
         >
+          {valueBubble}
           {/* Precision Camera Tick Marks */}
           <div className="flex w-full items-end justify-between px-[4px]">
             {Array.from({ length: 17 }).map((_, i) => {
@@ -135,6 +165,7 @@ export const PrecisionSlider: React.FC<PrecisionSliderProps> = ({
           onPointerCancel={handlePointerUp}
           className="relative flex h-[24px] w-full cursor-ew-resize touch-none items-center select-none"
         >
+          {valueBubble}
           <div className="relative h-[5px] w-full rounded-full bg-[#3a3a3c]">
             <div
               className="absolute left-0 top-0 h-[5px] rounded-full"

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ASSETS } from '../data/mockData';
 import { PrecisionSlider } from '../components/PrecisionSlider';
 import { StackRoute } from '../types/prototype';
+import { computeRetouchEffect } from '../utils/retouchFilter';
 
 interface ProRetouchScreenProps {
   activePhoto: string;
@@ -42,18 +43,27 @@ export const ProRetouchScreen: React.FC<ProRetouchScreenProps> = ({
     setLoupeZoom((prev) => (prev === 2.4 ? 3.6 : prev === 3.6 ? 1.5 : 2.4));
   };
 
-  const localFilter = `brightness(${(1 + (retention - 60) * 0.0012).toFixed(
-    3
-  )}) contrast(${(1 + (retention - 50) * 0.0015).toFixed(3)})`;
-  const portraitFilter =
-    activeFilter && activeFilter !== 'none'
-      ? `${activeFilter} ${localFilter}`
-      : localFilter;
+  const baseFilterRef = useRef<string>(
+    activeFilter && activeFilter !== 'none' && !activeFilter.includes('sepia(')
+      ? activeFilter
+      : ''
+  );
+
+  const effect = computeRetouchEffect(
+    {
+      brightness: 50 + (retention - 50) * 0.45,
+      contrast: retention,
+      saturate: 50 + (retention - 50) * 0.35,
+      smooth: 100 - retention,
+    },
+    baseFilterRef.current
+  );
+  const portraitFilter = effect.cssFilter;
 
   return (
     <div className="flex h-full w-full flex-col justify-between bg-[#0a0a0a] pt-[44px]">
       {/* Top Bar */}
-      <div className="flex min-h-[44px] w-full items-center justify-between border-b border-[#38383a]/40 bg-[#0a0a0a] px-[16px] pb-[9px] pt-[6px]">
+      <div className="flex min-h-[44px] w-full shrink-0 items-center justify-between border-b border-[#38383a]/40 bg-[#0a0a0a] px-[16px] pb-[9px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -85,14 +95,25 @@ export const ProRetouchScreen: React.FC<ProRetouchScreenProps> = ({
       </div>
 
       {/* Main Close-Up Portrait with Cheek Pore Zoom Loupe */}
-      <div className="flex flex-1 items-center justify-center px-[12px] py-[10px]">
-        <div className="relative aspect-[3/4] max-h-[505px] w-full overflow-hidden rounded-[22px] border border-[#38383a]/50 bg-[#18181a]">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[12px] py-[10px]">
+        <div className="relative aspect-[3/4] max-h-full w-full overflow-hidden rounded-[22px] border border-[#38383a]/50 bg-[#18181a]">
           <img
             src={activePhoto}
             alt="精修人像"
             style={{ filter: portraitFilter }}
             className="size-full object-cover"
           />
+          {effect.smoothOpacity > 0 && (
+            <img
+              src={activePhoto}
+              alt=""
+              style={{
+                filter: 'blur(4px) brightness(1.06)',
+                opacity: effect.smoothOpacity,
+              }}
+              className="pointer-events-none absolute inset-0 size-full object-cover"
+            />
+          )}
 
           {/* Interactive 2.4x Split Loupe */}
           <motion.button
@@ -156,7 +177,7 @@ export const ProRetouchScreen: React.FC<ProRetouchScreenProps> = ({
       </div>
 
       {/* Bottom Pro Tool Panel */}
-      <div className="flex w-full flex-col gap-[10px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e] px-[16px] pb-[28px] pt-[14px]">
+      <div className="flex w-full shrink-0 flex-col gap-[10px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e] px-[16px] pb-[24px] pt-[14px]">
         <div className="px-[4px]">
           <PrecisionSlider
             label="肌理保留度"

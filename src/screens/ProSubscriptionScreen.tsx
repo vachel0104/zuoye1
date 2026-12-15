@@ -81,7 +81,7 @@ export const ProSubscriptionScreen: React.FC<ProSubscriptionScreenProps> = ({
           whileTap={{ scale: 0.92 }}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onClose}
-          className="absolute right-[16px] top-[48px] z-20 flex size-[40px] cursor-pointer items-center justify-center rounded-full border border-[#38383a]/60 bg-[#1c1c1e]/75 backdrop-blur-[24px]"
+          className="pointer-events-auto absolute right-[16px] top-[16px] z-50 flex size-[40px] cursor-pointer items-center justify-center rounded-full border border-[#38383a]/60 bg-[#1c1c1e]/75 backdrop-blur-[24px]"
         >
           <img src={ASSETS.pro.closeSvg} alt="关闭" className="size-[16px]" />
         </motion.button>
@@ -111,7 +111,7 @@ export const ProSubscriptionScreen: React.FC<ProSubscriptionScreenProps> = ({
       </div>
 
       {/* Middle Benefits & Plan Cards */}
-      <div className="flex flex-1 flex-col justify-between px-[20px] pb-[8px] pt-[12px]">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col justify-between gap-[10px] overflow-y-auto px-[20px] pb-[8px] pt-[12px]">
         <div className="flex flex-col gap-[6px]">
           <span className="w-fit rounded-full border border-[#e8d5b7]/40 bg-[#e8d5b7]/15 px-[9px] py-[3px] text-[11px] font-medium leading-[14px] tracking-[0.1px] text-[#e8d5b7]">
             Lumina Pro
@@ -220,7 +220,7 @@ export const ProSubscriptionScreen: React.FC<ProSubscriptionScreenProps> = ({
       </div>
 
       {/* Bottom Gradient CTA */}
-      <div className="flex flex-col items-center gap-[8px] bg-[#0a0a0a] px-[20px] pb-[28px] pt-[6px]">
+      <div className="flex shrink-0 flex-col items-center gap-[8px] bg-[#0a0a0a] px-[20px] pb-[24px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.96 }}

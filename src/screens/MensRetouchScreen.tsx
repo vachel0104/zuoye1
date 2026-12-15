@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ASSETS } from '../data/mockData';
 import { PrecisionSlider } from '../components/PrecisionSlider';
 import { StackRoute } from '../types/prototype';
+import { computeRetouchEffect } from '../utils/retouchFilter';
 
 interface MensRetouchScreenProps {
   activePhoto: string;
@@ -66,20 +67,26 @@ export const MensRetouchScreen: React.FC<MensRetouchScreenProps> = ({
     if (found) setValues({ ...found.presets });
   };
 
-  const appliedFilter = `brightness(${(1 + values.brighten * 0.0022).toFixed(
-    3
-  )}) contrast(${(1 + (values.texture - 60) * 0.0014).toFixed(3)}) saturate(${(
-    1 -
-    values.deoil * 0.001
-  ).toFixed(3)})`;
+  const effect = computeRetouchEffect({
+    brightness: values.brighten,
+    contrast: values.texture,
+    saturate: 100 - values.deoil * 0.55,
+    warmth: 50 - (values.deoil - 50) * 0.65,
+    smooth: values.darkCircle * 0.7 + (100 - values.texture) * 0.25,
+  });
+  const appliedFilter = effect.cssFilter;
   const retouchFilter = comparingOriginal
     ? 'contrast(0.96) brightness(0.95) saturate(1.06)'
     : appliedFilter;
 
+  useEffect(() => {
+    onSetActiveFilter(appliedFilter);
+  }, [appliedFilter, onSetActiveFilter]);
+
   return (
     <div className="flex h-full w-full flex-col justify-between bg-[#121212] pt-[44px]">
       {/* Top Navigation */}
-      <div className="flex min-h-[44px] w-full items-center justify-between px-[16px] pb-[8px] pt-[6px]">
+      <div className="flex min-h-[44px] w-full shrink-0 items-center justify-between px-[16px] pb-[8px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -108,15 +115,39 @@ export const MensRetouchScreen: React.FC<MensRetouchScreenProps> = ({
       </div>
 
       {/* Main Portrait Preview */}
-      <div className="flex flex-1 items-center justify-center px-[12px] py-[8px]">
-        <div className="relative aspect-[3/4] max-h-[510px] w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[12px] py-[8px]">
+        <div className="relative aspect-[3/4] max-h-full w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]">
           <motion.img
             src={activePhoto}
             alt="男士自然人像"
             animate={{ filter: retouchFilter }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.14 }}
             className="size-full object-cover"
           />
+
+          {/* Smooth / Soft-Focus Overlay */}
+          {!comparingOriginal && effect.smoothOpacity > 0 && (
+            <img
+              src={activePhoto}
+              alt=""
+              style={{
+                filter: 'blur(4px) brightness(1.06)',
+                opacity: effect.smoothOpacity,
+              }}
+              className="pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-100"
+            />
+          )}
+
+          {/* Warmth / Cool Soft-Light Layer */}
+          {!comparingOriginal && (
+            <div
+              style={{
+                backgroundColor: effect.warmthOverlayColor,
+                mixBlendMode: 'soft-light',
+              }}
+              className="pointer-events-none absolute inset-0 transition-colors duration-100"
+            />
+          )}
 
           <AnimatePresence>
             {comparingOriginal && (
@@ -158,7 +189,7 @@ export const MensRetouchScreen: React.FC<MensRetouchScreenProps> = ({
       </div>
 
       {/* Bottom Adjustment Panel */}
-      <div className="flex w-full flex-col gap-[12px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e]/85 px-[16px] pb-[28px] pt-[13px] backdrop-blur-[24px]">
+      <div className="flex w-full shrink-0 flex-col gap-[12px] rounded-t-[22px] border-t border-[#38383a]/60 bg-[#1c1c1e]/85 px-[16px] pb-[24px] pt-[13px] backdrop-blur-[24px]">
         {/* Scenario Segmented Tabs */}
         <div className="grid grid-cols-3 gap-[6px] rounded-full border border-[#38383a]/40 bg-[#18181a] p-[4px]">
           {SCENES.map((item) => {

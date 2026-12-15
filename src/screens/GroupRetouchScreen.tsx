@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ASSETS, GROUP_FACES } from '../data/mockData';
 import { PrecisionSlider } from '../components/PrecisionSlider';
 import { FacePersonId, GroupBeautyMode, StackRoute } from '../types/prototype';
+import { computeRetouchEffect, RetouchParams } from '../utils/retouchFilter';
 
 interface GroupRetouchScreenProps {
   activePhoto: string;
@@ -37,19 +38,45 @@ export const GroupRetouchScreen: React.FC<GroupRetouchScreenProps> = ({
   const activeMode = personModes[selectedPerson];
   const activeIntensity = personIntensity[selectedPerson];
 
-  const avgIntensity =
-    (personIntensity.man + personIntensity.woman + personIntensity.child) / 3;
-  const appliedFilter = `brightness(${(1 + avgIntensity * 0.0012).toFixed(
-    3
-  )}) contrast(1.02) saturate(1.04)`;
+  const modeParamPresets: Record<GroupBeautyMode, (intensity: number) => RetouchParams> = {
+    原图不修: () => ({ brightness: 50, contrast: 50, saturate: 50, warmth: 50, smooth: 0 }),
+    男士自然: (v) => ({
+      brightness: 38 + v * 0.48,
+      contrast: 44 + v * 0.52,
+      saturate: 58 - v * 0.28,
+      warmth: 50 - v * 0.3,
+      smooth: v * 0.4,
+    }),
+    原生肌理: (v) => ({
+      brightness: 36 + v * 0.58,
+      contrast: 45 + v * 0.48,
+      saturate: 44 + v * 0.5,
+      warmth: 50 + v * 0.42,
+      smooth: v * 0.72,
+    }),
+    仅提亮: (v) => ({
+      brightness: 30 + v * 0.7,
+      contrast: 48 + v * 0.25,
+      saturate: 46 + v * 0.35,
+      warmth: 50 + v * 0.35,
+      smooth: v * 0.45,
+    }),
+  };
+
+  const effect = computeRetouchEffect(modeParamPresets[activeMode](activeIntensity));
+  const appliedFilter = effect.cssFilter;
   const groupFilter = comparingOriginal
     ? 'contrast(0.97) brightness(0.95) saturate(0.95)'
     : appliedFilter;
 
+  useEffect(() => {
+    onSetActiveFilter(appliedFilter);
+  }, [appliedFilter, onSetActiveFilter]);
+
   return (
     <div className="flex h-full w-full flex-col justify-between bg-[#121212] pt-[44px]">
       {/* Top Bar */}
-      <div className="flex min-h-[44px] w-full items-center justify-between px-[16px] pb-[8px] pt-[6px]">
+      <div className="flex min-h-[44px] w-full shrink-0 items-center justify-between px-[16px] pb-[8px] pt-[6px]">
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
@@ -78,15 +105,39 @@ export const GroupRetouchScreen: React.FC<GroupRetouchScreenProps> = ({
       </div>
 
       {/* Main Group Portrait Preview with Clickable Face Reticles */}
-      <div className="flex flex-1 items-center justify-center px-[12px] py-[8px]">
-        <div className="relative aspect-[3/4] max-h-[490px] w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]">
+      <div className="flex min-h-0 flex-1 items-center justify-center px-[12px] py-[8px]">
+        <div className="relative aspect-[3/4] max-h-full w-full overflow-hidden rounded-[22px] border border-[#38383a]/40 bg-[#18181a]">
           <motion.img
             src={activePhoto}
             alt="多人合照"
             animate={{ filter: groupFilter }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.14 }}
             className="size-full object-cover"
           />
+
+          {/* Smooth / Soft-Focus Overlay */}
+          {!comparingOriginal && effect.smoothOpacity > 0 && (
+            <img
+              src={activePhoto}
+              alt=""
+              style={{
+                filter: 'blur(4px) brightness(1.06)',
+                opacity: effect.smoothOpacity,
+              }}
+              className="pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-100"
+            />
+          )}
+
+          {/* Warmth / Cool Soft-Light Layer */}
+          {!comparingOriginal && (
+            <div
+              style={{
+                backgroundColor: effect.warmthOverlayColor,
+                mixBlendMode: 'soft-light',
+              }}
+              className="pointer-events-none absolute inset-0 transition-colors duration-100"
+            />
+          )}
 
           {/* 3 Clickable Face Reticles */}
           {GROUP_FACES.map((face) => {
@@ -173,7 +224,7 @@ export const GroupRetouchScreen: React.FC<GroupRetouchScreenProps> = ({
       </div>
 
       {/* Bottom Individual Retouch Panel */}
-      <div className="flex w-full flex-col gap-[12px] border-t border-[#38383a]/60 bg-[#121212] px-[16px] pb-[28px] pt-[12px]">
+      <div className="flex w-full shrink-0 flex-col gap-[12px] border-t border-[#38383a]/60 bg-[#121212] px-[16px] pb-[24px] pt-[12px]">
         {/* 1. Person Avatar Switcher Row */}
         <div className="flex items-center justify-around px-[14px]">
           {GROUP_FACES.map((face) => {
